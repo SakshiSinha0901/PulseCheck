@@ -128,4 +128,69 @@ async function getSiteStats(req, res) {
   }
 }
 
-module.exports = { addSite, getSites, deleteSite, getSiteStats };
+// GET /api/sites/summary - everything the Monitors page needs in ONE request:
+// the totals for the top of the page (how many sites, how many up/down) and, for each
+// site, its current status, last check time, response time and uptime percentage.
+// Why one route? Otherwise the page would have to ask the server once per site, which
+// is slow (and the free server is already slow to wake up).
+async function getSitesSummary(req, res) {
+  try {
+    // 1) The user's sites, each with only its single newest check attached.
+    const sites = await prisma.monitoredSite.findMany({
+      where: { userId: req.userId },
+      orderBy: { createdAt: "desc" },
+      include: { checks: { orderBy: { checkedAt: "desc" }, take: 1 } },
+    });
+
+    // 2) How many checks each site has had, split by up/down. The database counts for us.
+    const siteIds = sites.map((site) => site.id);
+    const counts = siteIds.length
+      ? await prisma.checkResult.groupBy({
+          by: ["siteId", "status"],
+          where: { siteId: { in: siteIds } },
+          _count: { _all: true },
+        })
+      : [];
+
+    // Turn that list into a lookup: { siteId: { up: 10, down: 2 } }
+    const countsBySite = {};
+    for (const row of counts) {
+      if (!countsBySite[row.siteId]) countsBySite[row.siteId] = { up: 0, down: 0 };
+      countsBySite[row.siteId][row.status] = row._count._all;
+    }
+
+    const items = sites.map((site) => {
+      const latest = site.checks[0] || null;
+      const up = (countsBySite[site.id] && countsBySite[site.id].up) || 0;
+      const down = (countsBySite[site.id] && countsBySite[site.id].down) || 0;
+      const total = up + down;
+      return {
+        id: site.id,
+        name: site.name,
+        url: site.url,
+        createdAt: site.createdAt,
+        // "pending" = added but the checker has not looked at it yet (it runs every 5 minutes)
+        currentStatus: latest ? latest.status : "pending",
+        lastCheckedAt: latest ? latest.checkedAt : null,
+        lastResponseTimeMs: latest ? latest.responseTimeMs : null,
+        totalChecks: total,
+        uptimePercentage: total === 0 ? null : Number(((up / total) * 100).toFixed(2)),
+      };
+    });
+
+    res.json({
+      totals: {
+        sites: items.length,
+        up: items.filter((item) => item.currentStatus === "up").length,
+        down: items.filter((item) => item.currentStatus === "down").length,
+        pending: items.filter((item) => item.currentStatus === "pending").length,
+      },
+      sites: items,
+    });
+  } catch (error) {
+    console.error("Get sites summary error:", error);
+    res.status(500).json({ error: "Something went wrong while fetching your monitors." });
+  }
+}
+
+module.exports = { addSite, getSites, getSitesSummary, deleteSite, getSiteStats };

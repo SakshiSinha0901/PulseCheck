@@ -4,12 +4,13 @@
 
 const express = require("express");
 const { protect } = require("../middleware/authMiddleware");
-const { addSite, getSites, deleteSite, getSiteStats } = require("../controllers/siteController");
+const { addSite, getSites, getSitesSummary, deleteSite, getSiteStats } = require("../controllers/siteController");
 
 const router = express.Router();
 
 router.post("/", protect, addSite);
 router.get("/", protect, getSites);
+router.get("/summary", protect, getSitesSummary);
 router.delete("/:id", protect, deleteSite);
 router.get("/:id/stats", protect, getSiteStats);
 

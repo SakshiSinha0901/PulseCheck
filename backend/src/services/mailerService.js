@@ -1,20 +1,49 @@
 // This file's one job: send alert emails (site down / site recovered).
 // It knows nothing about cron schedules or databases - it just takes an address
 // and some details, and sends a message. Keeping it separate means if we ever
-// swap Nodemailer/Gmail for something else later (like SendGrid), only this
-// one file needs to change.
+// swap the email provider again, only this one file needs to change.
+//
+// Provider: Brevo (https://www.brevo.com). We talk to it over normal HTTPS ("the Brevo API"),
+// NOT over the old email ports (SMTP). Render's free plan blocks those old ports, which is
+// why Gmail/Nodemailer worked on your laptop but failed online. HTTPS is never blocked.
 
-const nodemailer = require("nodemailer");
+const axios = require("axios");
 
-// A "transporter" is nodemailer's term for "the connection settings used to actually
-// send mail" - here, Gmail's servers with your Gmail account as the sender.
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS, // this MUST be a Gmail "App Password", not your real password
-  },
-});
+const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
+
+// One small function that does the actual sending. Both emails below use it.
+// Needs three private values in .env (and in Render's Environment settings):
+//   BREVO_API_KEY    - the secret key from your Brevo account
+//   EMAIL_FROM       - the sender address you verified in Brevo
+//   EMAIL_FROM_NAME  - (optional) the name people see, defaults to "PulseCheck"
+async function sendEmail({ to, subject, text, html }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const fromEmail = process.env.EMAIL_FROM;
+  if (!apiKey || !fromEmail) {
+    throw new Error("Email is not set up: BREVO_API_KEY and EMAIL_FROM are missing in the environment.");
+  }
+
+  try {
+    await axios.post(
+      BREVO_URL,
+      {
+        sender: { name: process.env.EMAIL_FROM_NAME || "PulseCheck", email: fromEmail },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+      },
+      {
+        headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+        timeout: 15000,
+      }
+    );
+  } catch (err) {
+    // Brevo explains what went wrong in the reply body - show that instead of a vague "status 401".
+    const reason = err.response && err.response.data && err.response.data.message;
+    throw new Error(`Brevo could not send the email: ${reason || err.message}`);
+  }
+}
 
 // Site names/URLs are typed in by users. Before putting them inside HTML we "escape"
 // special characters (like < and >) so nobody can sneak markup into our emails.
@@ -83,7 +112,6 @@ async function sendDownAlert(toEmail, site, details) {
   const reason = details.reason || "No response received";
 
   const mailOptions = {
-    from: `"PulseCheck" <${process.env.EMAIL_USER}>`,
     to: toEmail,
     subject: `[PulseCheck] Alert: ${site.name} is down`,
     text: [
@@ -119,7 +147,7 @@ async function sendDownAlert(toEmail, site, details) {
     }),
   };
 
-  await transporter.sendMail(mailOptions);
+  await sendEmail(mailOptions);
 }
 
 // details: { recoveredAt: Date, downtimeMs: number | null }
@@ -130,7 +158,6 @@ async function sendUpAlert(toEmail, site, details) {
   const downtimeText = details.downtimeMs != null ? formatDuration(details.downtimeMs) : "Not available";
 
   const mailOptions = {
-    from: `"PulseCheck" <${process.env.EMAIL_USER}>`,
     to: toEmail,
     subject: `[PulseCheck] Resolved: ${site.name} is back online`,
     text: [
@@ -166,7 +193,7 @@ async function sendUpAlert(toEmail, site, details) {
     }),
   };
 
-  await transporter.sendMail(mailOptions);
+  await sendEmail(mailOptions);
 }
 
 module.exports = { sendDownAlert, sendUpAlert };
