@@ -2,7 +2,6 @@ import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './auth/ProtectedRoute'
 import WakingBanner from './components/WakingBanner'
 import AuthPage from './pages/AuthPage'
-import DesignCheck from './pages/DesignCheck'
 import Landing from './pages/Landing'
 import TempMonitors from './pages/TempMonitors'
 
@@ -13,7 +12,6 @@ export default function App() {
     <>
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/design-check" element={<DesignCheck />} />
         <Route path="/login" element={<AuthPage kind="login" />} />
         <Route path="/signup" element={<AuthPage kind="signup" />} />
         <Route element={<ProtectedRoute />}>

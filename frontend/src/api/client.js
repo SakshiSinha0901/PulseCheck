@@ -77,7 +77,7 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
   }
 
   // Some responses (like DELETE) may have no body, so parsing is wrapped.
-  let data = null
+  let data
   try {
     data = await response.json()
   } catch {

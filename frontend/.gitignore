@@ -22,4 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-Claude outputs/
+
+# Private values (never commit)
+.env
