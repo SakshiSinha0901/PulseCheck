@@ -1,13 +1,15 @@
-/* The Site detail page. The stat cards come from Monitors.css; colours from the shared tokens. */
+/* The Site detail page. The 20 bars (.ticks) come from Monitors.css; colours from the shared tokens. */
 .sd {
   max-width: 960px;
 }
 .sd-back {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px; /* easy to tap on a phone */
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   text-decoration: none;
 }
 .sd-back:hover,
@@ -20,7 +22,17 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin: 4px 0 24px;
+  margin: 0 0 20px;
+}
+.sd-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.sd-open {
+  flex: none;
+  gap: 8px;
 }
 .sd-head-text {
   min-width: 0; /* lets a very long address wrap instead of pushing the page wider */
@@ -34,22 +46,74 @@
 .sd-notfound {
   font-size: 24px;
 }
-/* "Last checked" is words ("3 min ago"), so it gets a smaller size than the numbers. */
-.stat b.sd-small {
-  font-size: 20px;
-  padding-top: 6px;
+/* The sentence that answers "is my site OK?". Green, red or neutral, always with words. */
+.sd-sum {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.sd-sum strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+.sd-sum span {
+  font-size: 15px;
+}
+.sd-sum-ok {
+  background: var(--up-bg);
+  border-color: var(--up);
+  color: var(--up);
+}
+.sd-sum-bad {
+  background: var(--down-bg);
+  border-color: var(--down);
+  color: var(--down);
+}
+.sd-sum-wait {
+  background: var(--pend-bg);
+  border-color: var(--pend);
+  color: var(--pend);
+}
+
+/* The four number boxes: 4 across on a computer, 2 x 2 on a phone. */
+.sd-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.kpi {
+  padding: 18px 20px;
+}
+.kpi b {
+  display: block;
+  font: 500 30px/1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.kpi b.kpi-small {
+  font-size: 22px;
+  padding-top: 4px; /* lines the words up with the big numbers beside them */
+}
+.kpi span {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .sd-section {
-  padding: 20px;
-  margin-bottom: 24px;
+  padding: 24px;
+  margin-bottom: 20px;
 }
 .sd-section h2 {
-  font-size: 18px;
-  margin-bottom: 12px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
 }
 .sd-caption {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   font-size: 13px;
 }
 .sd-chart-empty {
@@ -69,7 +133,7 @@
 }
 .sd-axis {
   fill: var(--muted);
-  font: 11px var(--font-mono);
+  font: 13px var(--font-mono);
 }
 .sd-line {
   fill: none;
@@ -93,23 +157,40 @@
 .sd-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
 }
 .sd-table th,
 .sd-table td {
-  padding: 10px 12px 10px 0;
+  padding: 12px 12px 12px 0;
   text-align: left;
   border-top: 1px solid var(--line);
   white-space: nowrap;
 }
 .sd-table thead th {
   border-top: 0;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .sd-table tbody th {
   font-weight: 400;
+}
+
+.sd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.sd-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 @media (max-width: 640px) {
@@ -117,10 +198,31 @@
     flex-direction: column;
     gap: 12px;
   }
+  .sd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    padding: 14px 16px;
+  }
+  .kpi b {
+    font-size: 24px;
+  }
+  .kpi b.kpi-small {
+    font-size: 20px;
+    padding-top: 3px;
+  }
   .sd-section {
-    padding: 16px;
+    padding: 18px;
+  }
+  .sd-section h2 {
+    font-size: 20px;
   }
   .sd-table {
     min-width: 340px; /* below this the wrapper scrolls instead of squashing the columns */
+  }
+  .sd-foot .btn,
+  .sd-confirm {
+    width: 100%;
   }
 }

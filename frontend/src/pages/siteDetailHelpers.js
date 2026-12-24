@@ -1,8 +1,12 @@
 // Helper functions for the Site detail page. They only do arithmetic (no drawing), so they are
 // easy to test on their own.
 
-// The size of the chart's invisible drawing board. The SVG scales this to fit any screen width.
-export const CHART = { width: 640, height: 240, left: 52, right: 16, top: 16, bottom: 30 }
+// The size of the chart's invisible drawing board. The SVG scales this to fit the card it sits in.
+// The board is drawn close to the real card width, so the 13px labels stay about 13px on screen.
+// A phone card is much narrower, so it gets its own, smaller board (otherwise the labels would shrink
+// to unreadable 6px text).
+export const CHART = { width: 900, height: 280, left: 64, right: 16, top: 16, bottom: 34 }
+export const CHART_PHONE = { width: 320, height: 230, left: 56, right: 8, top: 14, bottom: 32 }
 
 // Rounds a number UP to a "tidy" value (e.g. 437 -> 500, 1230 -> 1500) so the top label of the
 // chart is easy to read instead of something odd like 437.
@@ -24,16 +28,16 @@ export function niceMax(value) {
 //   dots:     every check that has a response time (so a single lonely point is still visible)
 //   downs:    x position of every failed check (drawn as a red marker on the bottom line)
 //   ticks:    the y-axis labels (0, middle, max) with their y position
-export function buildChart(history) {
+export function buildChart(history, size = CHART) {
   const checks = [...history].reverse()
-  const plotW = CHART.width - CHART.left - CHART.right
-  const plotH = CHART.height - CHART.top - CHART.bottom
-  const baseline = CHART.top + plotH
+  const plotW = size.width - size.left - size.right
+  const plotH = size.height - size.top - size.bottom
+  const baseline = size.top + plotH
 
   const times = checks.map((c) => c.responseTimeMs).filter((ms) => ms != null)
   const yMax = niceMax(Math.max(0, ...times))
 
-  const xFor = (i) => (checks.length < 2 ? CHART.left + plotW / 2 : CHART.left + (i / (checks.length - 1)) * plotW)
+  const xFor = (i) => (checks.length < 2 ? size.left + plotW / 2 : size.left + (i / (checks.length - 1)) * plotW)
   const yFor = (ms) => baseline - (ms / yMax) * plotH
 
   const segments = []
