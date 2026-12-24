@@ -49,3 +49,38 @@ export function formatUptime(percentage) {
 // Words for the status chips. A chip always carries a word, never only a colour.
 export const STATUS_LABEL = { up: 'Up', down: 'Down', pending: 'Waiting for first check' }
 export const STATUS_CLASS = { up: 'pill-up', down: 'pill-down', pending: 'pill-pend' }
+
+// How many little bars each website card shows (the newest 20 checks).
+export const TICK_COUNT = 20
+
+// Turns ["up","up","down"] (oldest first) into exactly 20 bars. Sites with fewer than 20 checks
+// get grey "no check yet" bars on the LEFT, so the newest check is always the bar on the right.
+export function buildTicks(recentChecks) {
+  const checks = Array.isArray(recentChecks) ? recentChecks.slice(-TICK_COUNT) : []
+  const empty = Array.from({ length: TICK_COUNT - checks.length }, () => 'none')
+  return [...empty, ...checks]
+}
+
+// "14:05" in the visitor's own time zone.
+export function formatClock(iso) {
+  if (!iso) return ''
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+// The red banner at the top of the Monitors page. Returns null when nothing is down.
+export function buildDownSummary(sites) {
+  const down = sites.filter((site) => site.currentStatus === 'down')
+  if (down.length === 0) return null
+
+  if (down.length === 1) {
+    const site = down[0]
+    // The server only looks at the newest 20 checks, so a very long outage reads "since at least".
+    const longOutage = site.recentChecks.length >= TICK_COUNT && site.recentChecks.every((status) => status === 'down')
+    const since = site.downSince ? `${longOutage ? 'since at least' : 'since'} ${formatClock(site.downSince)}` : 'right now'
+    return { title: '1 site is down', text: `${site.name} has not responded ${since}. We emailed you the alert.` }
+  }
+  return {
+    title: `${down.length} sites are down`,
+    text: `${down.map((site) => site.name).join(', ')} stopped responding. We emailed you the alerts.`,
+  }
+}

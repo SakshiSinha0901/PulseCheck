@@ -23,5 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Private values (never commit)
+# Private values (never commit). The .example files are safe templates and stay.
 .env
+.env.*
+!.env.example

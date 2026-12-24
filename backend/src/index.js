@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
 const siteRoutes = require("./routes/siteRoutes");
+const accountRoutes = require("./routes/accountRoutes");
 const { startCheckerJob } = require("./jobs/checkerJob");
 
 const app = express();
@@ -47,6 +48,9 @@ app.use("/api/auth", authRoutes);
 
 // Any URL starting with /api/sites goes to siteRoutes.js (all protected by login)
 app.use("/api/sites", siteRoutes);
+
+// Any URL starting with /api/account (profile, password, delete account) goes to accountRoutes.js
+app.use("/api/account", accountRoutes);
 
 const PORT = process.env.PORT || 5000;
 

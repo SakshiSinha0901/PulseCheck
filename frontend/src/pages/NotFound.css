@@ -18,15 +18,20 @@
   text-align: center;
 }
 .nf-main h1 {
-  font-size: 48px;
+  font-size: 56px;
 }
 .nf-main p {
   margin: 0;
-  max-width: 420px;
+  max-width: 460px;
+}
+.nf-text {
+  font-size: 18px;
 }
 .nf-code {
-  font-size: 14px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .nf-buttons {

@@ -1,0 +1,156 @@
+/* The Settings page (inside the AppShell). Colours come from the shared tokens. */
+.set {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.set-title {
+  font-size: 34px;
+}
+.set-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+.set-card h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.set-card p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.set-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.set-one {
+  max-width: 50%;
+}
+.set-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.set-actions .err {
+  margin: 0;
+}
+.set-ok {
+  color: var(--up);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Light / Dark tiles */
+.set-themes {
+  display: flex;
+  gap: 12px;
+}
+.set-theme {
+  flex: 1;
+  min-height: 44px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--ink);
+  font: 400 15px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.set-theme.on {
+  border: 2px solid var(--ink);
+  padding: 13px;
+}
+.set-swatch {
+  display: block;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+}
+.set-swatch-light {
+  background: #f6f7f7;
+}
+.set-swatch-dark {
+  background: #100e0b;
+}
+
+.set-danger {
+  border-color: var(--down);
+}
+.set-danger h2 {
+  color: var(--down);
+}
+.btn-danger {
+  color: var(--down);
+  border-color: var(--down);
+}
+
+/* The "Delete your account?" box that opens on top of the page. */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 14, 11, 0.6);
+}
+.modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+.modal h2 {
+  font-size: 28px;
+}
+.modal p {
+  margin: 0;
+}
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.btn-delete {
+  background: var(--down);
+  border-color: var(--down);
+  color: #fff;
+}
+.btn-delete:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 640px) {
+  .set-title {
+    font-size: 28px;
+  }
+  .set-card {
+    padding: 20px;
+  }
+  .set-two {
+    grid-template-columns: 1fr;
+  }
+  .set-one {
+    max-width: none;
+  }
+  .modal {
+    padding: 20px;
+  }
+  .modal-actions .btn {
+    flex: 1;
+  }
+}

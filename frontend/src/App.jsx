@@ -7,6 +7,7 @@ import Landing from './pages/Landing'
 import Monitors from './pages/Monitors'
 import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
+import Settings from './pages/Settings'
 import SiteDetail from './pages/SiteDetail'
 
 // The map of the website: which address shows which page.
@@ -24,6 +25,7 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route path="/monitors" element={<Monitors />} />
             <Route path="/monitors/:id" element={<SiteDetail />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />

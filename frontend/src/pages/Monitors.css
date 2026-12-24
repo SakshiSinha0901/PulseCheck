@@ -30,34 +30,6 @@
   cursor: pointer;
 }
 
-.mon-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.stat {
-  padding: 16px;
-}
-.stat b {
-  display: block;
-  font: 500 30px/1.1 var(--font-display);
-  letter-spacing: -0.03em;
-}
-.stat span {
-  font-size: 13px;
-  color: var(--muted);
-}
-.stat-up b {
-  color: var(--up);
-}
-.stat-down b {
-  color: var(--down);
-}
-.stat-pend b {
-  color: var(--pend);
-}
-
 .mon-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -87,31 +59,81 @@
   margin: 12px auto 24px;
 }
 
-.site-list {
+/* Red box above the grid: which sites are down right now. */
+.mon-down {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--down);
+  border-radius: var(--radius-card);
+  background: var(--down-bg);
+  color: var(--down);
+}
+.mon-down svg {
+  flex: none;
+  margin-top: 2px;
+}
+.mon-down strong {
+  display: block;
+  font-size: 17px;
+}
+.mon-down p {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+
+/* "Can't reach the server" screen. */
+.mon-error {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 40px;
+  border-color: var(--down);
+}
+.mon-error h2 {
+  font-size: 28px;
+}
+.mon-error p {
+  margin: 0;
+}
+
+/* The grid of website boxes: as many columns as fit, each at least 320px wide.
+   On a computer that is two columns, on a phone it falls back to one. */
+.site-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
 }
 .site {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'main status'
-    'stats actions';
-  align-items: center;
-  gap: 16px 24px;
-  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.site-is-down {
+  border-color: var(--down);
+}
+.site-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 .site-main {
-  grid-area: main;
   min-width: 0;
 }
 .site-main strong {
   display: block;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
+}
+.site-top .pill {
+  flex: none;
 }
 .site-name-link {
   display: inline-flex;
@@ -126,19 +148,35 @@
 }
 .site-url {
   display: block;
-  margin-top: 2px;
+  margin-top: -6px;
   color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.site > .pill {
-  grid-area: status;
-  justify-self: end;
-}
-.site-stats {
-  grid-area: stats;
+
+/* The 20 little bars. */
+.ticks {
   display: flex;
-  gap: 28px;
+  gap: 3px;
+  height: 22px;
+  align-items: flex-end;
+}
+.tick {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--line);
+}
+.tick-up {
+  background: var(--up);
+}
+.tick-down {
+  background: var(--down-tick);
+}
+
+.site-stats {
+  display: flex;
+  gap: 24px;
   flex-wrap: wrap;
   margin: 0;
 }
@@ -151,12 +189,12 @@
   font: 500 14px var(--font-mono);
 }
 .site-actions {
-  grid-area: actions;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
+  margin-top: auto; /* keeps the buttons at the bottom when neighbouring boxes are taller */
+  padding-top: 4px;
 }
 .site-ask {
   font-size: 13px;
@@ -171,27 +209,13 @@
   .mon-title {
     font-size: 28px;
   }
-  .mon-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .mon-form {
     grid-template-columns: 1fr;
   }
   .mon-head .btn {
     width: 100%;
   }
-  .site {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'main'
-      'status'
-      'stats'
-      'actions';
-  }
-  .site > .pill {
-    justify-self: start;
-  }
-  .site-actions {
-    justify-content: flex-start;
+  .mon-error {
+    padding: 24px;
   }
 }

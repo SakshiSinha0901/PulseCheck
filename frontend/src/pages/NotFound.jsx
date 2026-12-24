@@ -20,13 +20,19 @@ export default function NotFound() {
       </header>
 
       <main className="nf-main">
-        <p className="nf-code mono">404</p>
-        <h1>Page not found</h1>
-        <p className="muted">We could not find the page you were looking for. The address may be mistyped, or the page may have moved.</p>
+        <p className="nf-code">Error 404</p>
+        <h1>That page doesn&rsquo;t exist.</h1>
+        <p className="muted nf-text">The link may be old or mistyped. Nothing is wrong with your websites.</p>
         <div className="nf-buttons">
-          <Link className="btn btn-dark" to="/">Go to the home page</Link>
-          {/* Only people who are logged in have a Monitors page to go to. */}
-          {isLoggedIn && <Link className="btn btn-line" to="/monitors">Open Monitors</Link>}
+          {/* Logged-in people go back to their Monitors; visitors go to the home page. */}
+          {isLoggedIn ? (
+            <>
+              <Link className="btn btn-dark" to="/monitors">Go to Monitors</Link>
+              <Link className="btn btn-line" to="/">Back to home</Link>
+            </>
+          ) : (
+            <Link className="btn btn-dark" to="/">Back to home</Link>
+          )}
         </div>
       </main>
     </div>

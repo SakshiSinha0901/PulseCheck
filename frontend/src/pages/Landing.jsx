@@ -18,7 +18,7 @@ const FAQ = [
   { q: 'How will I know if it goes down?', a: 'We send an email to the address you signed up with, when your site goes down and again when it comes back up.' },
   { q: 'Does it cost anything?', a: 'No. PulseCheck is free to start and you do not need a credit card.' },
   { q: 'What do you do with my email address?', a: 'We use it to log you in and to send you alerts about your websites. You can read the full policy on the Privacy page.' },
-  { q: 'Can I delete my account?', a: 'There is no delete button yet. Email us (the address is in the footer below) and we will delete your account, your websites and their check history.' },
+  { q: 'Can I delete my account?', a: 'Yes. Log in, open Settings and choose "Delete my account". Your account, your websites and all their check history are deleted straight away.' },
 ]
 
 // Sample data for the example card in the hero. "d" = a failed check, "u" = a good one.

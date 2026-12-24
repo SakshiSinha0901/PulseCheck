@@ -110,6 +110,34 @@
   padding: 32px 40px 48px;
 }
 
+/* Small link under the menu (desktop) and a footer link (phone) to the Privacy page. */
+.shell-legal {
+  color: var(--side-text);
+  font-size: 13px;
+  text-decoration: none;
+  min-height: 24px;
+}
+.shell-legal:hover {
+  color: var(--side-ink);
+  text-decoration: underline;
+}
+.shell-foot {
+  display: none;
+  margin-top: 32px;
+  font-size: 13px;
+}
+.shell-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+/* Bottom tab bar: only used on phones (switched on in the media query below). */
+.shell-tabs {
+  display: none;
+}
+
 /* Phone and small tablet: the sidebar becomes a slim bar on top. */
 @media (max-width: 859px) {
   .shell {
@@ -128,8 +156,12 @@
     padding: 0;
   }
   .shell-nav,
-  .shell-who {
+  .shell-who,
+  .shell-legal {
     display: none;
+  }
+  .shell-foot {
+    display: block;
   }
   .shell-user {
     margin: 0;
@@ -140,6 +172,40 @@
     padding: 0 16px;
   }
   .shell-main {
-    padding: 20px 16px 48px;
+    /* extra space at the bottom so the tab bar never covers the last card */
+    padding: 20px 16px 96px;
+  }
+  .shell-tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    height: 68px;
+    background: var(--side);
+  }
+  .shell-tabs a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 44px;
+    color: var(--side-text);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .shell-tabs a svg {
+    width: 20px;
+    height: 20px;
+  }
+  .shell-tabs a.active {
+    color: var(--side-ink);
+  }
+  .shell-tabs :focus-visible {
+    outline-color: var(--side-ink);
   }
 }

@@ -139,7 +139,8 @@ async function getSitesSummary(req, res) {
     const sites = await prisma.monitoredSite.findMany({
       where: { userId: req.userId },
       orderBy: { createdAt: "desc" },
-      include: { checks: { orderBy: { checkedAt: "desc" }, take: 1 } },
+      // the newest 20 checks of each site: used for the row of little bars on every card
+      include: { checks: { orderBy: { checkedAt: "desc" }, take: 20 } },
     });
 
     // 2) How many checks each site has had, split by up/down. The database counts for us.
@@ -152,6 +153,19 @@ async function getSitesSummary(req, res) {
         })
       : [];
 
+    // Average response time of the working ("up") checks of each site, also counted by the database.
+    const averages = siteIds.length
+      ? await prisma.checkResult.groupBy({
+          by: ["siteId"],
+          where: { siteId: { in: siteIds }, status: "up" },
+          _avg: { responseTimeMs: true },
+        })
+      : [];
+    const averageBySite = {};
+    for (const row of averages) {
+      averageBySite[row.siteId] = row._avg.responseTimeMs == null ? null : Math.round(row._avg.responseTimeMs);
+    }
+
     // Turn that list into a lookup: { siteId: { up: 10, down: 2 } }
     const countsBySite = {};
     for (const row of counts) {
@@ -161,6 +175,20 @@ async function getSitesSummary(req, res) {
 
     const items = sites.map((site) => {
       const latest = site.checks[0] || null;
+
+      // site.checks is newest first. For the bars on the card we want oldest first (left to right).
+      const recentChecks = [...site.checks].reverse().map((check) => check.status);
+
+      // If the site is down right now, find when this outage began: walk back from the newest check
+      // while the checks are "down". (We only look at the newest 20, so for a very long outage this
+      // is "at least since".)
+      let downSince = null;
+      if (latest && latest.status === "down") {
+        for (const check of site.checks) {
+          if (check.status !== "down") break;
+          downSince = check.checkedAt;
+        }
+      }
       const up = (countsBySite[site.id] && countsBySite[site.id].up) || 0;
       const down = (countsBySite[site.id] && countsBySite[site.id].down) || 0;
       const total = up + down;
@@ -175,6 +203,9 @@ async function getSitesSummary(req, res) {
         lastResponseTimeMs: latest ? latest.responseTimeMs : null,
         totalChecks: total,
         uptimePercentage: total === 0 ? null : Number(((up / total) * 100).toFixed(2)),
+        averageResponseTimeMs: averageBySite[site.id] ?? null,
+        recentChecks, // e.g. ["up","up","down"], oldest first, at most 20
+        downSince, // when the current outage began, or null if the site is not down
       };
     });
 

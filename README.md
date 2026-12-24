@@ -2,13 +2,28 @@
 
 PulseCheck is a website uptime monitor. You add the websites you care about, it checks them automatically every 5 minutes, keeps a history, and emails you when one goes down and again when it comes back.
 
+**Live:** https://pulse-check-virid.vercel.app/
+**API server:** https://pulsecheck-joxa.onrender.com
+
+> The API runs on Render's free plan, which pauses a service after about 15 minutes without visits. The first request after a pause can take up to 30 seconds, and while the server is paused the 5-minute checker is paused too. See "Known limits" below.
+
+## What it does
+
+- Sign up and log in (passwords are stored as bcrypt hashes, login uses JWT tokens that last 7 days).
+- Add a website with a name and address, see all your websites as boxes with their current status, a strip of the last 20 checks, uptime and average response time, and delete one (its check history goes with it).
+- Settings: change your name, email or password, switch between light and dark, and delete your whole account (type DELETE to confirm).
+- Open a website's detail page: uptime, average response time, a response-time chart of the last 20 checks and a table of recent checks.
+- A background job checks every website every 5 minutes.
+- An email is sent when a website goes down and another when it recovers, not one per check. Emails are sent through the Brevo API.
+- Works on phone and desktop. Public Landing and Privacy pages and a proper 404 page.
+
 ## Tech stack
 
 - **Frontend:** React, Vite, React Router, plain CSS variables (light and dark theme)
 - **Backend:** Node.js, Express, Prisma, PostgreSQL
 - **Auth:** JWT login tokens, bcrypt password hashing
 - **Checker:** node-cron schedule, axios requests
-- **Alerts:** Nodemailer emails
+- **Alerts:** Brevo transactional email API, called over HTTPS with axios (Render's free plan blocks the old SMTP ports, so Gmail/Nodemailer could not be used online)
 - **Deploy:** Render (backend), Vercel (frontend), Neon (database)
 
 ## Project structure
@@ -37,42 +52,42 @@ npm run dev
 ```
 
 The website runs at http://localhost:5173 and talks to the server at http://localhost:5000.
-Private values live in `.env` files, which are never committed. Each folder has a `.env.example` showing which values are needed.
+Private values live in `.env` files, which are never committed. Each folder has a `.env.example` showing which values are needed
+(database address, a JWT secret, the Brevo API key and sender address, and `FRONTEND_URL` on the live server).
 
-## Frontend build plan (12 steps)
+## How it was built
 
-Each step is built, tested in the browser, committed and pushed before the next one starts.
-The plan was reordered after the design review (see "Design v2" below). Pages are built in this order.
+Each step was built, tested in the browser, committed and pushed before the next one started.
+The plan was reordered after a design review (see "Design v2" below).
 
-| # | Step | Status |
-|---|------|--------|
-| 1 | Create the website project (Vite, React, React Router) | Done |
-| 2 | Design tokens, fonts (Inter Tight, Inter, JetBrains Mono) and light/dark theme switch | Done |
+| Step | What | Status |
+|------|------|--------|
+| 1 | Website project (Vite, React, React Router) | Done |
+| 2 | Design tokens, fonts and light/dark theme switch | Done |
 | 3 | API helper, login state, protected routes, "waking server" message | Done |
-| 4 | Real Sign up and Log in pages, with the Design v2 changes (privacy line, bigger text, page titles) | Done (v2 changes applied) |
-| 5 | First online deploy on Vercel (CORS tightening, SPA rewrite). Add a short Privacy page and a proper 404 first, so no link leads nowhere | To do (next) |
-| 6 | App shell: black sidebar on desktop, bottom tabs on phone | To do |
-| 7 | Monitors page, with "No websites yet" and "Can't reach the server" states; needs a backend summary route first | To do |
-| 8 | Site detail page (uptime, response time, check history) | To do |
-| 9 | Public status page and Status pages list; needs a backend public route first | To do |
-| 10 | Settings page (theme toggle, account, password, Delete my account); needs backend update and delete routes first | To do |
-| 11 | Landing page with the scroll-built example card | Built early. Still to do: final Privacy, Terms, About and 404 pages |
-| 12 | Polish, mobile check, visitor counter, final deploy | To do |
+| 4 | Sign up and Log in pages | Done |
+| 5 | First online deploy on Vercel (CORS tightened to the live site, page-refresh rewrite) | Done |
+| 6 | App shell: dark sidebar on desktop, slim top bar on phone | Done |
+| 7 | Monitors page with empty and "Can't reach the server" states, plus a backend summary route | Done |
+| 8 | Site detail page (stats, response-time chart, recent checks) | Done |
+| 9 | Landing page with the scroll-built example card | Done |
+| 10 | Privacy page and a proper 404 page | Done |
+| 11 | Alert emails through Brevo | Done |
 
-### Pages (11 in total)
+### Pages
 
 | Page | Status |
 |---|---|
 | Landing | Built |
 | Sign up | Built |
 | Log in | Built |
-| Monitors | To do (temporary placeholder exists) |
-| Site detail | To do |
-| Status pages list | To do |
-| Public status page | To do |
-| Settings | To do |
-| Privacy, Terms, About | To do (footer and Sign up already link to them) |
-| 404 | To do (currently a one-line "Page not found") |
+| Monitors | Built |
+| Site detail | Built |
+| Privacy | Built |
+| 404 | Built |
+| Public status page and Status pages list | Not built |
+| Settings (name and email, theme, password, delete account) | Built |
+| Terms, About | Not built |
 
 ## Design v2 (after the design review)
 
@@ -89,20 +104,18 @@ The first design was reviewed against the website design principles (score 7.5 o
 - **Skipped on purpose:** the free "check my site" sample on the Landing page.
 - **Motion:** the Landing page's one motion job is "show the product": the example Monitors card builds itself as you scroll. The headline and buttons never move. It is off on phones and for people who ask their device for less motion.
 
-### Still to decide or do before launch
+### Design items that are still only a design
 
-- Put the real contact email in `CONTACT_EMAIL` at the top of `frontend/src/pages/Landing.jsx`.
-- Write the Privacy and Terms pages (plain-language drafts, to be read carefully before launch).
-- "Email when it's down and when it's back" is only true once alert emails work in production (see Notes).
-- "You can delete your account any time" is only true once Delete account is built in step 10.
-- Choose a privacy-friendly visitor counter (step 12). Landing page pre-rendering for search is optional and later.
+The Design v2 drawings also include a public status page, Terms and About pages, a visitor counter and a separate "alert email" that differs from the login email. None of these are built yet (alerts go to the login email).
 
 ## Backend status
 
-Done: signup and login, add / list / delete sites, automatic checker every 5 minutes, per-site stats, down and recovery alert emails.
-Still needed for the frontend: a summary route (step 7), a public status route (step 9), account and password update routes (step 10), and a delete account route that also removes the user's sites and check history (step 10).
+Done: signup and login, add / list / delete sites, a summary route for the Monitors page (with the last 20 checks, average response and outage start), per-site stats, the automatic checker every 5 minutes, down and recovery alert emails, and account routes (`PATCH /api/account`, `PUT /api/account/password`, `DELETE /api/account` which also removes the user's sites and check history in one all-or-nothing step).
+Not built: a public status route.
 
-## Notes
+## Known limits
 
-- Alert emails use Gmail through Nodemailer. Render's free plan blocks this kind of email connection, so alerts work locally but need another solution when deployed.
-- Render's free plan sleeps when idle, so the first request after a while can take about 30 seconds.
+- **The free server sleeps.** Render's free plan pauses the API after about 15 minutes with no visits, and the 5-minute checker pauses with it. A real launch would use an always-on plan or an external pinger.
+- **Alert emails come from a single verified Gmail sender address** on Brevo's free plan (300 emails a day). Production services authenticate their own domain (SPF and DKIM) so mail providers trust the sender and messages are less likely to land in spam.
+- **The contact email on the Landing footer and Privacy page** is still the placeholder `[contact email]` (`CONTACT_EMAIL` in `Landing.jsx` and `Privacy.jsx`).
+- The Add website form refuses `localhost` addresses, but the server does not yet check addresses itself, so someone calling the API directly could still add an address that points to a private network. Server-side address checks are a planned hardening step.

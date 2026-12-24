@@ -88,13 +88,13 @@ export default function Privacy() {
           <li>We keep your account, websites and check results until you or we delete them. There is no automatic expiry yet.</li>
           <li>If you delete a website in PulseCheck, its whole check history is deleted with it.</li>
           <li>
-            There is no “delete my account” button yet. To have your account and everything attached to it deleted, email us
-            at {contact} and we will do it by hand.
+            You can delete your whole account yourself in Settings (“Delete my account”). That removes your account, your
+            websites and all their check history from our database straight away.
           </li>
         </ul>
 
         <h2>Your choices</h2>
-        <p>You can ask us at any time to show you the data we hold about you, to correct it, or to delete it. Email {contact}.</p>
+        <p>You can ask us at any time to show you the data we hold about you. You can correct your name, email and password in Settings, and delete your account there too. For anything else, email {contact}.</p>
 
         <h2>Contact</h2>
         <p>Questions about this page or about your data: {contact}.</p>
