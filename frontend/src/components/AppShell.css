@@ -1,0 +1,145 @@
+/* Frame for the logged-in pages. Colours come from the --side tokens (always dark). */
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.shell-skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.shell-skip:focus {
+  left: 8px;
+}
+
+.shell-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 12px;
+  background: var(--side);
+  color: var(--side-text);
+}
+.shell-side .brand {
+  padding: 0 12px;
+}
+.shell-side :focus-visible {
+  outline-color: var(--side-ink);
+}
+
+.shell-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shell-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  color: var(--side-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.shell-nav a svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.shell-nav a:hover {
+  color: var(--side-ink);
+}
+.shell-nav a.active {
+  background: var(--side-on);
+  color: var(--side-ink);
+}
+
+.shell-user {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--side-on);
+}
+.shell-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.shell-who strong {
+  color: var(--side-ink);
+  font-weight: 500;
+}
+.shell-who strong,
+.shell-who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-out {
+  min-height: 44px;
+  border: 1px solid var(--side-on);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--side-ink);
+  font: 500 14px/1 var(--font-body);
+  cursor: pointer;
+}
+.shell-out:hover {
+  background: var(--side-on);
+}
+
+.shell-main {
+  min-width: 0;
+  padding: 32px 40px 48px;
+}
+
+/* Phone and small tablet: the sidebar becomes a slim bar on top. */
+@media (max-width: 859px) {
+  .shell {
+    display: block;
+  }
+  .shell-side {
+    height: auto;
+    z-index: 20;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 16px;
+  }
+  .shell-side .brand {
+    padding: 0;
+  }
+  .shell-nav,
+  .shell-who {
+    display: none;
+  }
+  .shell-user {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .shell-out {
+    padding: 0 16px;
+  }
+  .shell-main {
+    padding: 20px 16px 48px;
+  }
+}

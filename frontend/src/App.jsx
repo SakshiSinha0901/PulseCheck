@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './auth/ProtectedRoute'
+import AppShell from './components/AppShell'
 import WakingBanner from './components/WakingBanner'
 import AuthPage from './pages/AuthPage'
 import Landing from './pages/Landing'
@@ -15,7 +16,10 @@ export default function App() {
         <Route path="/login" element={<AuthPage kind="login" />} />
         <Route path="/signup" element={<AuthPage kind="signup" />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/monitors" element={<TempMonitors />} />
+          {/* Every logged-in page is drawn inside the AppShell (sidebar / top bar). */}
+          <Route element={<AppShell />}>
+            <Route path="/monitors" element={<TempMonitors />} />
+          </Route>
         </Route>
         <Route path="*" element={<p style={{ padding: 48 }}>Page not found.</p>} />
       </Routes>
