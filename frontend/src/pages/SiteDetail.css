@@ -1,0 +1,126 @@
+/* The Site detail page. The stat cards come from Monitors.css; colours from the shared tokens. */
+.sd {
+  max-width: 960px;
+}
+.sd-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* easy to tap on a phone */
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+.sd-back:hover,
+.sd-back:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.sd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 4px 0 24px;
+}
+.sd-head-text {
+  min-width: 0; /* lets a very long address wrap instead of pushing the page wider */
+}
+.sd-head .site-url {
+  margin-top: 6px;
+  font-size: 14px;
+  display: inline-block;
+  padding: 4px 0;
+}
+.sd-notfound {
+  font-size: 24px;
+}
+/* "Last checked" is words ("3 min ago"), so it gets a smaller size than the numbers. */
+.stat b.sd-small {
+  font-size: 20px;
+  padding-top: 6px;
+}
+
+.sd-section {
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.sd-section h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.sd-caption {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.sd-chart-empty {
+  margin: 0;
+  padding: 24px 0;
+}
+
+/* The chart scales to the width of its card; the numbers inside scale with it. */
+.sd-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sd-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.sd-axis {
+  fill: var(--muted);
+  font: 11px var(--font-mono);
+}
+.sd-line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sd-dot {
+  fill: var(--chart);
+}
+.sd-down line {
+  stroke: var(--down-tick);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.sd-table-wrap {
+  overflow-x: auto;
+}
+.sd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.sd-table th,
+.sd-table td {
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.sd-table thead th {
+  border-top: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sd-table tbody th {
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .sd-head {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sd-section {
+    padding: 16px;
+  }
+  .sd-table {
+    min-width: 340px; /* below this the wrapper scrolls instead of squashing the columns */
+  }
+}

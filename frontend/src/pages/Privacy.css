@@ -1,0 +1,51 @@
+/* Privacy page: one centred, easy-to-read column (about 720px wide, like a printed page). */
+.pv {
+  min-height: 100vh;
+}
+.pv-top {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.pv-col {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+  line-height: 1.65;
+}
+.pv-col h1 {
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+.pv-col h2 {
+  font-size: 22px;
+  margin: 36px 0 10px;
+}
+.pv-col p,
+.pv-col ul {
+  margin: 0 0 14px;
+}
+.pv-col ul {
+  padding-left: 22px;
+}
+.pv-col li {
+  margin-bottom: 8px;
+}
+/* Long words or addresses must wrap instead of pushing the page sideways on a phone. */
+.pv-col {
+  overflow-wrap: anywhere;
+}
+.pv-note {
+  margin-top: 40px !important;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .pv-col {
+    padding: 28px 20px 56px;
+  }
+  .pv-col h1 {
+    font-size: 32px;
+  }
+}

@@ -15,10 +15,10 @@ const STEPS = [
 
 const FAQ = [
   { q: 'How often do you check my website?', a: 'Every 5 minutes, all day. If a check fails, we mark the site as down.' },
-  { q: 'How will I know if it goes down?', a: 'We send an email to the address you choose, when your site goes down and again when it comes back up.' },
+  { q: 'How will I know if it goes down?', a: 'We send an email to the address you signed up with, when your site goes down and again when it comes back up.' },
   { q: 'Does it cost anything?', a: 'No. PulseCheck is free to start and you do not need a credit card.' },
-  { q: 'What do you do with my email address?', a: 'We use it only to send you alerts about your websites. You can read the full policy on the Privacy page.' },
-  { q: 'Can I delete my account?', a: 'Yes, at any time from Settings. Your websites and their check history are deleted with it.' },
+  { q: 'What do you do with my email address?', a: 'We use it to log you in and to send you alerts about your websites. You can read the full policy on the Privacy page.' },
+  { q: 'Can I delete my account?', a: 'There is no delete button yet. Email us (the address is in the footer below) and we will delete your account, your websites and their check history.' },
 ]
 
 // Sample data for the example card in the hero. "d" = a failed check, "u" = a good one.
@@ -213,7 +213,9 @@ export default function Landing() {
           ))}
         </ol>
         <div className="lp-center">
-          <Link className="btn btn-dark lp-big" to="/signup">Start monitoring free</Link>
+          <Link className="btn btn-dark lp-big" to={isLoggedIn ? '/monitors' : '/signup'}>
+            {isLoggedIn ? 'Open your Monitors' : 'Start monitoring free'}
+          </Link>
         </div>
       </section>
 
@@ -237,8 +239,11 @@ export default function Landing() {
       <section className="lp-final">
         <h2>Stop finding out from your customers.</h2>
         <p className="muted">Add your first website in under a minute.</p>
-        <Link className="btn btn-dark lp-big" to="/signup">Start monitoring free</Link>
-        <p className="lp-hint">No credit card needed.</p>
+        <Link className="btn btn-dark lp-big" to={isLoggedIn ? '/monitors' : '/signup'}>
+          {isLoggedIn ? 'Open your Monitors' : 'Start monitoring free'}
+        </Link>
+        {/* The "no credit card" note is for new visitors only. */}
+        {!isLoggedIn && <p className="lp-hint">No credit card needed.</p>}
       </section>
 
       <footer className="lp-footer">
@@ -250,7 +255,6 @@ export default function Landing() {
           <div className="lp-footer-links">
             <div>
               <span className="lp-eyebrow">Company</span>
-              <Link to="/about">About</Link>
               {CONTACT_EMAIL.includes('@') ? (
                 <a href={`mailto:${CONTACT_EMAIL}`}>Contact: {CONTACT_EMAIL}</a>
               ) : (
@@ -260,7 +264,6 @@ export default function Landing() {
             <div>
               <span className="lp-eyebrow">Legal</span>
               <Link to="/privacy">Privacy policy</Link>
-              <Link to="/terms">Terms</Link>
             </div>
           </div>
         </div>

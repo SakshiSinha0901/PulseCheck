@@ -190,8 +190,7 @@ export default function AuthPage({ kind }) {
                   <path d="M8 11V8a4 4 0 018 0v3" />
                 </svg>
                 <span>
-                  We use your email only to send alerts about your websites. Read our <Link to="/privacy">Privacy policy</Link>.
-                  You can delete your account any time.
+                  We use your email to log you in and to send alerts about your websites. Read our <Link to="/privacy">Privacy policy</Link>.
                 </span>
               </p>
             )}

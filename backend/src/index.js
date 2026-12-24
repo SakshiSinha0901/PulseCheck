@@ -20,10 +20,17 @@ const allowedOrigins = [
     .map((address) => address.trim().replace(/\/+$/, ""))
     .filter(Boolean),
 ];
+// While you develop on your own computer, Vite sometimes starts on port 5174 or 5175 (when 5173 is
+// still busy with an older copy). Those would be blocked, and the website would wrongly say
+// "Cannot reach the server". So outside production we accept localhost on ANY port.
+// On Render (NODE_ENV=production) this extra rule is off, so only your real website is allowed.
+const isLocalDevAddress = (origin) => /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+
 app.use(
   cors({
     origin(origin, callback) {
       if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (process.env.NODE_ENV !== "production" && isLocalDevAddress(origin)) return callback(null, true);
       return callback(null, false);
     },
   })
