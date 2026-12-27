@@ -25,7 +25,7 @@ export default function Privacy() {
 
       <main className="pv-col">
         <h1>Privacy policy</h1>
-        <p className="muted">Last updated: 24 December 2026</p>
+        <p className="muted">Last updated: 27 December 2026</p>
         <p>
           PulseCheck watches websites for you. To do that we have to store a small amount of information. This page explains
           what we store, why, who helps us run the service, and how you can ask us to remove your data.
@@ -54,6 +54,21 @@ export default function Privacy() {
           </li>
           <li>We use your name in those emails to greet you, and your email address to log you in and to send them.</li>
           <li>We do not show ads, we do not sell your data, and we do not share it with anyone for marketing.</li>
+        </ul>
+
+        <h2>Public status pages (only if you switch them on)</h2>
+        <ul>
+          <li>Your websites are private by default. Nobody else can see them.</li>
+          <li>
+            If you switch on sharing for a website in “Status pages”, anyone who has its link can see, without logging in,
+            that website’s name, its address (without any password, “?” part or “#” part), whether it is up or down, its uptime
+            and average response time, and the time and result of its last 20 checks.
+          </li>
+          <li>The link contains a long random code, so it cannot be guessed. It never shows your name or your email address.</li>
+          <li>
+            If you switch sharing off, the link stops working straight away. Deleting the website or your account also removes
+            it. Anyone who already copied the information while it was shared keeps their copy, which we cannot take back.
+          </li>
         </ul>
 
         <h2>Who helps us run the service</h2>

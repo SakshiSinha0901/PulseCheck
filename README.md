@@ -85,7 +85,8 @@ The plan was reordered after a design review (see "Design v2" below).
 | Site detail | Built |
 | Privacy | Built |
 | 404 | Built |
-| Public status page and Status pages list | Not built |
+| Status pages list (switch sharing on or off, copy and open the public link) | Built |
+| Public status page (`/status/<random code>`, no login) | Built |
 | Settings (name and email, theme, password, delete account) | Built |
 | Terms, About | Not built |
 
@@ -106,12 +107,16 @@ The first design was reviewed against the website design principles (score 7.5 o
 
 ### Design items that are still only a design
 
-The Design v2 drawings also include a public status page, Terms and About pages, a visitor counter and a separate "alert email" that differs from the login email. None of these are built yet (alerts go to the login email).
+The Design v2 drawings also include Terms and About pages, a visitor counter and a separate "alert email" that differs from the login email. None of these are built yet (alerts go to the login email).
+
+The status-page drawings show two things that are deliberately not built: a status page that is created automatically for every site (here a page is private until its owner switches sharing on), and the line "The owner has been notified" on the down banner (the page does not know whether an alert email was really delivered). Incident history, subscribers, custom domains and a 90-day uptime chart are not in the drawings and are not built either.
 
 ## Backend status
 
 Done: signup and login, add / list / delete sites, a summary route for the Monitors page (with the last 20 checks, average response and outage start), per-site stats, the automatic checker every 5 minutes, down and recovery alert emails, and account routes (`PATCH /api/account`, `PUT /api/account/password`, `DELETE /api/account` which also removes the user's sites and check history in one all-or-nothing step).
-Not built: a public status route.
+Status pages: `GET /api/status-pages` and `PUT /api/status-pages/:siteId` (login needed, ownership checked, answers 404 for other people's sites) switch sharing on and off, and `GET /api/status/:slug` is the one public route (no login, read-only, no owner details, plain 404 when the code is unknown or sharing is off). Two new columns on `MonitoredSite` (`statusPublic`, default false, and a unique random `statusSlug`) hold this.
+
+**Running the migration:** after pulling, run `cd backend && npx prisma migrate deploy` and then `npx prisma generate`, and restart the backend. Render runs `prisma migrate deploy` by itself on every deploy. Existing sites stay private.
 
 ## Known limits
 

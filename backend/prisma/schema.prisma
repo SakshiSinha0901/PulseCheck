@@ -27,6 +27,13 @@ model MonitoredSite {
   user      User          @relation(fields: [userId], references: [id])
   createdAt DateTime      @default(now())
   checks    CheckResult[]
+
+  // Public status page. Every site is PRIVATE until its owner switches sharing on.
+  // statusSlug is a long random code that forms the public link (/status/<code>); it is
+  // created the first time sharing is switched on and then kept. "unique" stops two sites
+  // from ever getting the same code. It is empty (null) for sites that were never shared.
+  statusPublic Boolean @default(false)
+  statusSlug   String? @unique
 }
 
 model CheckResult {

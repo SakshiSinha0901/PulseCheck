@@ -6,6 +6,7 @@ const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
 const siteRoutes = require("./routes/siteRoutes");
 const accountRoutes = require("./routes/accountRoutes");
+const statusRoutes = require("./routes/statusRoutes");
 const { startCheckerJob } = require("./jobs/checkerJob");
 
 const app = express();
@@ -51,6 +52,10 @@ app.use("/api/sites", siteRoutes);
 
 // Any URL starting with /api/account (profile, password, delete account) goes to accountRoutes.js
 app.use("/api/account", accountRoutes);
+
+// Status pages: /api/status-pages (owner, login needed) and /api/status/:slug (public, no login).
+// The public route is read-only. CORS above is unchanged, so only our own website may call it from a browser page.
+app.use("/api", statusRoutes);
 
 const PORT = process.env.PORT || 5000;
 

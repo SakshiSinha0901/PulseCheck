@@ -1,0 +1,199 @@
+/* The "Status pages" list (inside the AppShell). Colours come from the shared tokens. */
+.sp {
+  max-width: 960px;
+}
+.sp-title {
+  font-size: 34px;
+}
+.sp-intro {
+  max-width: 640px;
+  margin: 8px 0 24px;
+}
+.sp-gap {
+  margin-bottom: 16px;
+}
+.sp-note {
+  margin: 14px 2px 0;
+  font-size: 13px;
+}
+.sp-sr {
+  /* read out by screen readers, invisible on screen */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sp-empty {
+  padding: 48px 24px;
+  text-align: center;
+}
+.sp-empty h2 {
+  font-size: 24px;
+}
+.sp-empty p {
+  max-width: 460px;
+  margin: 12px auto 24px;
+}
+.sp-error {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 40px;
+  border-color: var(--down);
+  margin-top: 24px;
+}
+.sp-error h2 {
+  font-size: 28px;
+}
+.sp-error p {
+  margin: 0;
+}
+
+/* One row per website. Computer: name | status | switch on the first line, link and buttons below. */
+.sp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.sp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+}
+.sp-row:first-child {
+  border-top: 0;
+}
+.sp-main {
+  min-width: 0;
+}
+.sp-main strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sp-url {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sp-share,
+.sp-private {
+  grid-column: 1 / -1;
+}
+.sp-private {
+  margin: 0;
+  font-size: 14px;
+}
+.sp-share {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sp-link {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13px;
+}
+.sp-acts {
+  display: flex;
+  gap: 8px;
+}
+.btn-done {
+  background: var(--up-bg);
+  color: var(--up);
+  border-color: var(--up);
+}
+
+/* The on/off switch: a real button (role="switch"), 44px tall so it is easy to tap. */
+.sp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+.sp-switch:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.sp-track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--field);
+  transition: background 0.15s;
+}
+.sp-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.sp-switch[aria-checked='true'] .sp-track {
+  background: var(--up);
+}
+.sp-switch[aria-checked='true'] .sp-knob {
+  transform: translateX(18px);
+}
+.sp-state {
+  min-width: 24px;
+  font: 600 13px var(--font-mono);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-track,
+  .sp-knob {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-title {
+    font-size: 28px;
+  }
+  .sp-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 16px;
+  }
+  .sp-switch {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding: 0;
+  }
+  .sp-acts {
+    width: 100%;
+  }
+  .sp-acts .btn {
+    flex: 1;
+  }
+  .sp-error {
+    padding: 24px;
+  }
+}

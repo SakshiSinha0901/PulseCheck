@@ -1,0 +1,272 @@
+/* The public status page. No sidebar: one centred column, light or dark by the shared tokens. */
+.stp {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+.stp-col {
+  width: 100%;
+  max-width: 760px;
+  padding: 36px 24px 48px;
+  display: flex;
+  flex-direction: column;
+}
+.stp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stp-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.stp-logo {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.stp-logo svg {
+  width: 14px;
+  height: 14px;
+}
+.stp-main {
+  flex: 1;
+  padding-top: 40px;
+}
+.stp-gap {
+  margin-bottom: 16px;
+}
+.stp-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.stp-name {
+  font-size: 48px;
+  overflow-wrap: anywhere;
+}
+.stp-url {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* The big "All systems operational" box. Words first, colour second. */
+.stp-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 24px 26px;
+}
+.stp-banner h2 {
+  font-size: 30px;
+}
+.stp-banner p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.stp-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stp-banner-up {
+  color: var(--up);
+  background: var(--up-bg);
+  border-color: var(--up);
+}
+.stp-banner-down {
+  color: var(--down);
+  background: var(--down-bg);
+  border-color: var(--down);
+}
+.stp-banner-pend {
+  color: var(--pend);
+  background: var(--pend-bg);
+  border-color: var(--pend);
+}
+
+.stp-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.stp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 22px;
+}
+.stp-stat strong {
+  font: 500 40px/1.05 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.stp-stat span {
+  font-size: 13px;
+}
+
+.stp-checks {
+  margin-top: 16px;
+  padding: 22px 24px;
+}
+.stp-checks-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stp-checks-head h2 {
+  font-size: 17px;
+}
+.stp-checks-head span {
+  font-size: 13px;
+}
+/* The bars use their own copy of the colours here, so this page does not depend on Monitors.css. */
+.stp .ticks {
+  display: flex;
+  align-items: flex-end;
+}
+.stp .tick {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--line);
+}
+.stp .tick-up,
+.stp-legend .tick-up {
+  background: var(--up);
+}
+.stp .tick-down,
+.stp-legend .tick-down {
+  background: var(--down-tick);
+}
+.stp-ticks {
+  height: 56px;
+  gap: 5px;
+  margin-top: 16px;
+}
+.stp-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stp-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stp-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stp-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.stp-legend .tick-none {
+  background: var(--line);
+}
+
+/* "This status page doesn't exist" and "can't reach the server". */
+.stp-lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  margin: 24px auto 0;
+  padding: 48px 32px;
+  text-align: center;
+}
+.stp-lost h1 {
+  font-size: 34px;
+}
+.stp-lost p {
+  margin: 0;
+}
+.stp-offline {
+  border-color: var(--down);
+}
+
+.stp-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 48px;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Links in the footer are tall enough to tap (44px) without looking big. */
+.stp-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  .stp-col {
+    padding: 20px 16px 28px;
+  }
+  .stp-main {
+    padding-top: 28px;
+  }
+  .stp-name {
+    font-size: 34px;
+  }
+  .stp-banner {
+    padding: 20px;
+    gap: 12px;
+  }
+  .stp-banner h2 {
+    font-size: 24px;
+  }
+  .stp-dot {
+    margin-top: 8px;
+  }
+  .stp-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stp-ticks {
+    height: 44px;
+    gap: 3px;
+  }
+  .stp-lost {
+    padding: 36px 20px;
+  }
+  .stp-lost h1 {
+    font-size: 28px;
+  }
+}

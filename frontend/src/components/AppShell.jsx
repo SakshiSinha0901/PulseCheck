@@ -7,9 +7,10 @@ import './AppShell.css'
 //  - on a computer: a dark sidebar on the left (logo, page links, who is logged in, Log out)
 //  - on a phone: a slim dark bar on top (logo + Log out) and a dark tab bar along the bottom
 //    with the same page links, easy to reach with a thumb.
-// To add a page to the menu later (Status pages), add one line to NAV_LINKS.
+// To add a page to the menu later, add one line to NAV_LINKS.
 const NAV_LINKS = [
   { to: '/monitors', label: 'Monitors', icon: 'M3 12h4l2-6 4 12 2-6h6' },
+  { to: '/status-pages', label: 'Status pages', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z' },
   { to: '/settings', label: 'Settings', icon: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
 ]
 

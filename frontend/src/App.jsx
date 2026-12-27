@@ -9,6 +9,8 @@ import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
 import Settings from './pages/Settings'
 import SiteDetail from './pages/SiteDetail'
+import StatusPages from './pages/StatusPages'
+import StatusPublic from './pages/StatusPublic'
 
 // The map of the website: which address shows which page.
 // Pages inside <ProtectedRoute> need a login.
@@ -20,11 +22,14 @@ export default function App() {
         <Route path="/login" element={<AuthPage kind="login" />} />
         <Route path="/signup" element={<AuthPage kind="signup" />} />
         <Route path="/privacy" element={<Privacy />} />
+        {/* The public status page: no login, no sidebar. Anyone with the link can open it. */}
+        <Route path="/status/:slug" element={<StatusPublic />} />
         <Route element={<ProtectedRoute />}>
           {/* Every logged-in page is drawn inside the AppShell (sidebar / top bar). */}
           <Route element={<AppShell />}>
             <Route path="/monitors" element={<Monitors />} />
             <Route path="/monitors/:id" element={<SiteDetail />} />
+            <Route path="/status-pages" element={<StatusPages />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
