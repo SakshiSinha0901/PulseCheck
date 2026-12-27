@@ -1,7 +1,7 @@
 // Public status pages. A status page is a read-only page ANYONE with the link can open
 // (no login) that shows whether one website is up. Two kinds of routes live here:
 //  1) owner routes (need login): see your sites, switch sharing on or off
-//  2) one public route (no login): GET /api/status/:slug
+//  2) public routes (no login): GET /api/status (the list of shared sites) and GET /api/status/:slug (one page)
 //
 // Rules we follow on purpose:
 //  - Every site is PRIVATE until the owner switches sharing on.
@@ -13,8 +13,9 @@
 
 const crypto = require("crypto");
 const prisma = require("../prismaClient");
-const { SLUG_PATTERN } = require("../services/statusLink");
 
+const MAX_DIRECTORY_ITEMS = 200; // the public list never sends more than this many sites at once
+const MAX_SEARCH_LENGTH = 80;
 const SLUG_BYTES = 9; // 9 random bytes become exactly 12 url-safe characters
 const MAX_SLUG_TRIES = 5;
 
@@ -145,7 +146,7 @@ async function getPublicStatus(req, res) {
     const notFound = () => res.status(404).json({ error: "This status page does not exist." });
 
     // Codes we create are 12 characters of letters, digits, - and _. Reject anything else quickly.
-    if (!SLUG_PATTERN.test(slug)) return notFound();
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(slug)) return notFound();
 
     const site = await prisma.monitoredSite.findUnique({ where: { statusSlug: slug } });
     if (!site || !site.statusPublic) return notFound(); // unknown code OR sharing switched off
@@ -190,4 +191,47 @@ async function getPublicStatus(req, res) {
   }
 }
 
-module.exports = { listStatusPages, setSharing, getPublicStatus, publicUrl, makeSlug };
+// GET /api/status?q=text - PUBLIC. The list of every site whose owner switched sharing ON.
+// Anyone can read it, logged in or not. Each item has ONLY { slug, name, url }:
+// no owner details, no numbers from the database, no status. "url" is the cleaned address
+// (publicUrl), never the raw one that might hide a password or token.
+// The optional ?q= searches the name and the address (capital letters do not matter).
+async function listPublicStatusPages(req, res) {
+  try {
+    res.set("Cache-Control", "no-store"); // when an owner switches sharing off, the next visit must not see an old list
+
+    // "Silly input" (a list like ?q=a&q=b, control characters, a very long text) is cleaned or ignored.
+    const rawQuery = typeof req.query.q === "string" ? req.query.q : "";
+    const query = rawQuery.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, MAX_SEARCH_LENGTH);
+
+    const sites = await prisma.monitoredSite.findMany({
+      where: {
+        statusPublic: true,
+        statusSlug: { not: null },
+        // "contains" + insensitive is Prisma's safe way to ask the database "does the text include this?".
+        // No hand-written SQL, so the search text cannot be used to attack the database.
+        ...(query
+          ? { OR: [{ name: { contains: query, mode: "insensitive" } }, { url: { contains: query, mode: "insensitive" } }] }
+          : {}),
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }], // newest site first
+      take: MAX_DIRECTORY_ITEMS,
+      select: { name: true, url: true, statusSlug: true }, // only what the list shows
+    });
+
+    const needle = query.toLowerCase();
+    const pages = sites
+      .map((site) => ({ slug: site.statusSlug, name: site.name, url: publicUrl(site.url) }))
+      // The database searched the RAW address, which may contain a secret. So we check again against
+      // what we really show (name + cleaned address). That way a visitor cannot "guess" a hidden
+      // password or token by searching for it: such a match is dropped here.
+      .filter((page) => !needle || page.name.toLowerCase().includes(needle) || (page.url || "").toLowerCase().includes(needle));
+
+    res.json({ pages });
+  } catch (error) {
+    console.error("Public status list error:", error);
+    res.status(500).json({ error: "Something went wrong while loading the public status pages." });
+  }
+}
+
+module.exports = { listStatusPages, setSharing, getPublicStatus, listPublicStatusPages, publicUrl, makeSlug };

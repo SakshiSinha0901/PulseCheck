@@ -58,21 +58,20 @@ export default function Privacy() {
 
         <h2>Public status pages (only if you switch them on)</h2>
         <ul>
-          <li>Your websites are private by default. Nobody else can see them.</li>
+          <li>Sharing is always off. Your websites are private unless you switch sharing on for one of them in “Status pages”.</li>
           <li>
-            If you switch on sharing for a website in “Status pages”, anyone who has its link can see, without logging in,
-            that website’s name, its address (without any password, “?” part or “#” part), whether it is up or down, its uptime
-            and average response time, and the time and result of its last 20 checks.
+            When you switch sharing on, that website’s name and address appear in a public list of status pages that anyone
+            can see, with or without an account. The address is shown without any password, “?” part or “#” part.
           </li>
           <li>
-            A logged-in person who has a shared link can save that page in their own account. We then store only the link
-            between their account and the page (not a copy of it). If the owner stops sharing, it disappears for them too, and
-            deleting your account removes any pages you saved.
+            Anyone can also open the website’s status page. It shows whether the site is up or down, its uptime and average
+            response time, and the time and result of its last 20 checks. The page has a long random link that cannot be guessed.
           </li>
-          <li>The link contains a long random code, so it cannot be guessed. It never shows your name or your email address.</li>
+          <li>Your name and your email address are never shown on these pages or in the list.</li>
           <li>
-            If you switch sharing off, the link stops working straight away. Deleting the website or your account also removes
-            it. Anyone who already copied the information while it was shared keeps their copy, which we cannot take back.
+            If you switch sharing off, the website disappears from the list and its link stops working straight away. Deleting
+            the website or your account also removes it. Anyone who already copied the information while it was shared keeps
+            their copy, which we cannot take back.
           </li>
         </ul>
 

@@ -22,11 +22,6 @@ export function describeBars(recentChecks) {
   return `Last ${recentChecks.length} checks: ${recentChecks.length - down} up, ${down} down`
 }
 
-// The same sentence for a plain list of statuses (["up","down",...]), used on the saved status page cards.
-export function describeTicks(statuses) {
-  return describeBars((statuses || []).map((status) => ({ status })))
-}
-
 // One hover text for each of the 20 bars: "14:05 · up". Missing bars say "Not checked yet".
 // Same order as buildTicks() in monitorsHelpers.js: empty bars first (left), newest check last (right).
 export function buildBarTips(recentChecks) {

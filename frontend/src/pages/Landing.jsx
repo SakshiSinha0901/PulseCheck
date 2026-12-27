@@ -255,6 +255,7 @@ export default function Landing() {
           <div className="lp-footer-links">
             <div>
               <span className="lp-eyebrow">Company</span>
+              <Link to="/status">Public status pages</Link>
               {CONTACT_EMAIL.includes('@') ? (
                 <a href={`mailto:${CONTACT_EMAIL}`}>Contact: {CONTACT_EMAIL}</a>
               ) : (

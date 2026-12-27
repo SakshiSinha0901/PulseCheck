@@ -63,9 +63,7 @@ async function deleteSite(req, res) {
     // delete the site while those rows exist. We delete the history first, then the site.
     // $transaction makes it all-or-nothing: if one step fails, neither change is kept,
     // so we never end up with a half-deleted site.
-    // People who saved this site's public status page point at it too, so those rows go first.
     await prisma.$transaction([
-      prisma.savedStatusPage.deleteMany({ where: { siteId } }),
       prisma.checkResult.deleteMany({ where: { siteId } }),
       prisma.monitoredSite.delete({ where: { id: siteId } }),
     ]);

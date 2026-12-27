@@ -7,6 +7,7 @@ import Landing from './pages/Landing'
 import Monitors from './pages/Monitors'
 import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
+import PublicStatusList from './pages/PublicStatusList'
 import Settings from './pages/Settings'
 import SiteDetail from './pages/SiteDetail'
 import StatusPages from './pages/StatusPages'
@@ -22,6 +23,8 @@ export default function App() {
         <Route path="/login" element={<AuthPage kind="login" />} />
         <Route path="/signup" element={<AuthPage kind="signup" />} />
         <Route path="/privacy" element={<Privacy />} />
+        {/* The public list of shared sites (exactly /status). It does not clash with /status/<code> below. */}
+        <Route path="/status" element={<PublicStatusList />} />
         {/* The public status page: no login, no sidebar. Anyone with the link can open it. */}
         <Route path="/status/:slug" element={<StatusPublic />} />
         <Route element={<ProtectedRoute />}>

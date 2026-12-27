@@ -7,7 +7,6 @@ const authRoutes = require("./routes/authRoutes");
 const siteRoutes = require("./routes/siteRoutes");
 const accountRoutes = require("./routes/accountRoutes");
 const statusRoutes = require("./routes/statusRoutes");
-const savedStatusRoutes = require("./routes/savedStatusRoutes");
 const { startCheckerJob } = require("./jobs/checkerJob");
 
 const app = express();
@@ -57,9 +56,6 @@ app.use("/api/account", accountRoutes);
 // Status pages: /api/status-pages (owner, login needed) and /api/status/:slug (public, no login).
 // The public route is read-only. CORS above is unchanged, so only our own website may call it from a browser page.
 app.use("/api", statusRoutes);
-
-// Saved status pages: a logged-in user keeps someone else's shared status page in their own list (login needed).
-app.use("/api/saved-status-pages", savedStatusRoutes);
 
 const PORT = process.env.PORT || 5000;
 

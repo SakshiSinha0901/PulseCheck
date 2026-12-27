@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiFetch } from '../api/client'
-import { useAuth } from '../auth/useAuth'
 import { PulseIcon } from '../components/Logo'
 import { buildTicks, formatClock, formatMs, formatUptime } from './monitorsHelpers'
 import { buildBarTips, buildHeadline, describeBars } from './statusHelpers'
@@ -15,16 +14,9 @@ const REFRESH_MS = 30000
 // (GET /api/status/<code>) and the server only answers for sites whose owner switched sharing on.
 export default function StatusPublic() {
   const { slug } = useParams()
-  const { isLoggedIn } = useAuth()
   const [page, setPage] = useState(null) // what the server sent; null = nothing to show
   const [error, setError] = useState(null) // error of the last load, if it failed
   const [loaded, setLoaded] = useState(false) // true once the first answer (good or bad) has arrived
-
-  // "Save to my account" (only for logged-in visitors). We remember WHICH page was saved, so the
-  // "Saved" state belongs to this link and not to whatever page is open next.
-  const [savedSlug, setSavedSlug] = useState(null)
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -56,21 +48,6 @@ export default function StatusPublic() {
   useEffect(() => {
     document.title = page ? `${page.name} status – PulseCheck` : 'Status page – PulseCheck'
   }, [page])
-
-  // Keep this page in the visitor's own Status pages list. Unlike the page's own data fetch (auth:false),
-  // this request DOES send the login token, because only a logged-in person can save.
-  async function savePage() {
-    setSaveError('')
-    setSaving(true)
-    try {
-      await apiFetch('/api/saved-status-pages', { method: 'POST', body: { link: slug } })
-      setSavedSlug(slug)
-    } catch (err) {
-      setSaveError(err.message) // for example "That is your own website, so it is already in your list above."
-    } finally {
-      setSaving(false)
-    }
-  }
 
   function retry() {
     setError(null)
@@ -206,33 +183,6 @@ export default function StatusPublic() {
                   </li>
                 </ul>
               </section>
-
-              {/* Saving: only for people who are logged in. Logged-out visitors just see this page, and a quiet login link. */}
-              <div className="stp-save">
-                {isLoggedIn ? (
-                  savedSlug === slug ? (
-                    <p className="stp-save-done" role="status">
-                      <strong>Saved.</strong> It is in your <Link to="/status-pages">Status pages</Link> list.
-                    </p>
-                  ) : (
-                    <>
-                      <button type="button" className="btn btn-line" onClick={savePage} disabled={saving}>
-                        {saving ? 'Saving...' : 'Save to my account'}
-                      </button>
-                      <span className="muted">Keeps this page in your Status pages list.</span>
-                    </>
-                  )
-                ) : (
-                  <Link className="stp-login" to="/login">
-                    Log in to save this page
-                  </Link>
-                )}
-              </div>
-              {saveError && (
-                <p className="err stp-save-error" role="alert">
-                  {saveError}
-                </p>
-              )}
             </>
           )}
         </main>
