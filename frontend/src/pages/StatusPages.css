@@ -197,3 +197,147 @@
     padding: 24px;
   }
 }
+
+/* ---- section headings ---- */
+.sp-h2 {
+  font-size: 22px;
+  margin-top: 28px;
+}
+.sp-h2 + .sp-intro {
+  margin-top: 6px;
+}
+.sp-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- Saved status pages ---- */
+.sp-saved {
+  margin-top: 40px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.sp-save-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.sp-save-wide {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.sp-ok {
+  font-size: 14px;
+  color: var(--up);
+}
+.sp-empty-small {
+  padding: 28px 24px;
+}
+.sp-empty-small p {
+  margin: 0 auto;
+}
+
+/* Same boxes as the Monitors grid: as many columns as fit, each at least 320px wide. */
+.sp-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.sp-saved-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.sp-saved-down {
+  border-color: var(--down);
+}
+.sp-saved-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-saved-top .pill {
+  flex: none;
+}
+.sp-saved-card .sp-main strong {
+  font-size: 17px;
+}
+.sp-saved-gone p {
+  margin: 0;
+  font-size: 14px;
+}
+.sp-saved-gone strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+/* The 20 little bars (own copy of the colours, so this page does not depend on Monitors.css). */
+.sp .ticks {
+  display: flex;
+  gap: 3px;
+  height: 22px;
+  align-items: flex-end;
+}
+.sp .tick {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--line);
+}
+.sp .tick-up {
+  background: var(--up);
+}
+.sp .tick-down {
+  background: var(--down-tick);
+}
+.sp-saved-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.sp-saved-stats dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-saved-stats dd {
+  margin: 2px 0 0;
+  font: 500 14px var(--font-mono);
+}
+.sp-saved-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto; /* keeps the buttons at the bottom when neighbouring boxes are taller */
+}
+.sp-ask {
+  font-size: 13px;
+  color: var(--muted);
+}
+.btn-danger {
+  color: var(--down);
+  border-color: var(--down);
+}
+
+@media (max-width: 640px) {
+  .sp-save-form {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .sp-save-form .btn {
+    width: 100%;
+  }
+}

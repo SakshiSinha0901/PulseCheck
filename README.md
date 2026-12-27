@@ -86,7 +86,8 @@ The plan was reordered after a design review (see "Design v2" below).
 | Privacy | Built |
 | 404 | Built |
 | Status pages list (switch sharing on or off, copy and open the public link) | Built |
-| Public status page (`/status/<random code>`, no login) | Built |
+| Public status page (`/status/<random code>`, no login; logged-in visitors get a "Save to my account" button) | Built |
+| Saved status pages (second section of the Status pages list) | Built |
 | Settings (name and email, theme, password, delete account) | Built |
 | Terms, About | Not built |
 
@@ -116,7 +117,9 @@ The status-page drawings show two things that are deliberately not built: a stat
 Done: signup and login, add / list / delete sites, a summary route for the Monitors page (with the last 20 checks, average response and outage start), per-site stats, the automatic checker every 5 minutes, down and recovery alert emails, and account routes (`PATCH /api/account`, `PUT /api/account/password`, `DELETE /api/account` which also removes the user's sites and check history in one all-or-nothing step).
 Status pages: `GET /api/status-pages` and `PUT /api/status-pages/:siteId` (login needed, ownership checked, answers 404 for other people's sites) switch sharing on and off, and `GET /api/status/:slug` is the one public route (no login, read-only, no owner details, plain 404 when the code is unknown or sharing is off). Two new columns on `MonitoredSite` (`statusPublic`, default false, and a unique random `statusSlug`) hold this.
 
-**Running the migration:** after pulling, run `cd backend && npx prisma migrate deploy` and then `npx prisma generate`, and restart the backend. Render runs `prisma migrate deploy` by itself on every deploy. Existing sites stay private.
+**Saved status pages ("save by link"):** there is deliberately no public list of everybody's shared sites. Instead a logged-in person pastes a link (or just the code) into the second section of the Status pages list, or presses "Save to my account" on a public page, and it is kept in their own account. Routes (all need login, ownership checked, 400 or 404 for mistakes, never 401): `POST /api/saved-status-pages` (saving twice is fine, your own site is refused), `GET /api/saved-status-pages` (newest first; if the owner switched sharing off an item comes back as only `{ id, available: false }`), `DELETE /api/saved-status-pages/:id`. A new table `SavedStatusPage` (user + site, unique together, deleted together with either) holds it. Deleting a site or an account removes those rows first.
+
+**Running the migrations:** after pulling, run `cd backend && npx prisma migrate deploy` (it applies `20261227120000_add_status_page_sharing` and `20261228120000_add_saved_status_pages`) and then `npx prisma generate`, and restart the backend. Render runs `prisma migrate deploy` by itself on every deploy. Existing sites stay private.
 
 ## Known limits
 

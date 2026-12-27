@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../api/client'
-import { STATUS_CLASS, STATUS_LABEL } from './monitorsHelpers'
-import { buildPublicLink, copyToClipboard, shortLink } from './statusHelpers'
+import { STATUS_CLASS, STATUS_LABEL, buildTicks, formatUptime, timeAgo } from './monitorsHelpers'
+import { buildPublicLink, copyToClipboard, describeTicks, shortLink } from './statusHelpers'
 import './StatusPages.css'
 
 // "Status pages" (inside the AppShell, login needed). Every website you monitor can have a public,
 // read-only page. It is PRIVATE until you switch sharing on here; switching it off makes the link
 // stop working straight away. All the work is done by the server (GET/PUT /api/status-pages).
+// Below your own sites there is a second section: status pages other people shared with you, which you
+// saved by pasting their link (GET/POST/DELETE /api/saved-status-pages). There is no public directory:
+// you only see pages whose link you were given.
+
+// The saved pages are re-read quietly every 30 seconds (the checker runs every 5 minutes).
+const REFRESH_MS = 30000
 export default function StatusPages() {
   const [sites, setSites] = useState(null) // the list from the server; null = still loading
   const [error, setError] = useState(null) // error of the first load
@@ -15,6 +21,17 @@ export default function StatusPages() {
   const [busyId, setBusyId] = useState(null) // the site whose switch is being saved
   const [copied, setCopied] = useState(null) // { id, ok } for the "Copied" message
   const copyTimer = useRef(null)
+
+  // ---- the "saved by link" section ----
+  const [saved, setSaved] = useState(null) // list from the server; null = not loaded yet
+  const [savedError, setSavedError] = useState(null)
+  const [linkText, setLinkText] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const [saveNote, setSaveNote] = useState('')
+  const [confirmId, setConfirmId] = useState(null) // the saved item whose "Remove?" question is open
+  const [removingId, setRemovingId] = useState(null)
+  const [removeError, setRemoveError] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -34,6 +51,63 @@ export default function StatusPages() {
       clearTimeout(copyTimer.current)
     }
   }, [load])
+
+  const loadSaved = useCallback(async () => {
+    try {
+      const data = await apiFetch('/api/saved-status-pages')
+      setSaved(data.items)
+      setSavedError(null)
+    } catch (err) {
+      setSavedError(err)
+    }
+  }, [])
+
+  // Load the saved pages once, then quietly refresh every 30 seconds while the page is visible.
+  useEffect(() => {
+    const first = setTimeout(loadSaved, 0)
+    const timer = setInterval(() => {
+      if (!document.hidden) loadSaved()
+    }, REFRESH_MS)
+    return () => {
+      clearTimeout(first)
+      clearInterval(timer)
+    }
+  }, [loadSaved])
+
+  // Save a page someone shared: the server accepts a full link or just the code and checks it.
+  async function handleSave(event) {
+    event.preventDefault()
+    setSaveError('')
+    setSaveNote('')
+    if (!linkText.trim()) return setSaveError('Paste the status page link first.')
+
+    setSaving(true)
+    try {
+      await apiFetch('/api/saved-status-pages', { method: 'POST', body: { link: linkText.trim() } })
+      setLinkText('')
+      setSaveNote('Saved. It now shows in the list below.')
+      await loadSaved()
+    } catch (err) {
+      setSaveError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleRemove(id) {
+    setRemoveError('')
+    setRemovingId(id)
+    try {
+      await apiFetch(`/api/saved-status-pages/${id}`, { method: 'DELETE' })
+      setConfirmId(null)
+      await loadSaved()
+    } catch (err) {
+      setRemoveError(err.message)
+      if (err.status === 404) loadSaved() // already gone: just refresh the list
+    } finally {
+      setRemovingId(null)
+    }
+  }
 
   function retry() {
     setError(null)
@@ -114,6 +188,7 @@ export default function StatusPages() {
   return (
     <div className="sp">
       <h1 className="sp-title">Status pages</h1>
+      <h2 className="sp-h2">Your websites</h2>
       <p className="sp-intro muted">
         Share a read-only page for any website you monitor. Anyone with the link can open it without logging in. It shows only
         the site name, its address, its status, uptime and recent checks, and nothing about your account. A page stays private
@@ -207,6 +282,160 @@ export default function StatusPages() {
           </p>
         </>
       )}
+
+      {/* ---- Status pages other people shared with you ---- */}
+      <section className="sp-saved" aria-labelledby="sp-saved-title">
+        <h2 id="sp-saved-title" className="sp-h2">
+          Saved status pages
+        </h2>
+        <p className="sp-intro muted">
+          Did someone send you a link to their status page? Paste it here to keep it in your account. You only see a page
+          while its owner keeps sharing it.
+        </p>
+
+        <form className="card sp-save-form" onSubmit={handleSave} noValidate>
+          <div className="field">
+            <label htmlFor="sp-save-link">Paste a status page link</label>
+            <input
+              id="sp-save-link"
+              className={`input${saveError ? ' bad' : ''}`}
+              value={linkText}
+              onChange={(e) => setLinkText(e.target.value)}
+              placeholder="https://.../status/..."
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-describedby={saveError ? 'sp-save-error' : undefined}
+            />
+          </div>
+          <button type="submit" className="btn btn-dark" disabled={saving}>
+            {saving ? 'Saving...' : 'Save'}
+          </button>
+          {saveError && (
+            <p id="sp-save-error" className="err sp-save-wide" role="alert">
+              {saveError}
+            </p>
+          )}
+          {saveNote && !saveError && (
+            <p className="sp-save-wide sp-ok" role="status">
+              {saveNote}
+            </p>
+          )}
+        </form>
+
+        {removeError && (
+          <div className="banner sp-gap" role="alert">
+            {removeError}
+          </div>
+        )}
+
+        {!saved && !savedError && (
+          <div className="wake" role="status">
+            <i aria-hidden="true" />
+            <span>Loading your saved pages...</span>
+          </div>
+        )}
+        {!saved && savedError && (
+          <div className="banner" role="alert">
+            {savedError.status === 0 ? "Can't reach the server." : savedError.message}{' '}
+            <button type="button" className="sp-link-btn" onClick={loadSaved}>
+              Try again
+            </button>
+          </div>
+        )}
+        {saved && saved.length === 0 && (
+          <div className="card sp-empty sp-empty-small">
+            <p className="muted">
+              Nothing saved yet. When someone sends you the link to their status page, paste it above and it will show up
+              here.
+            </p>
+          </div>
+        )}
+        {saved && saved.length > 0 && (
+          <ul className="sp-grid">
+            {saved.map((item) => {
+              const asking = confirmId === item.id
+              const removing = removingId === item.id
+              // The "Remove?" question is the same for both kinds of card.
+              const removeButtons = asking ? (
+                <>
+                  <span className="sp-ask">Remove this saved page?</span>
+                  <button type="button" className="btn btn-line btn-danger" onClick={() => handleRemove(item.id)} disabled={removing}>
+                    {removing ? 'Removing...' : 'Yes, remove'}
+                  </button>
+                  <button type="button" className="btn btn-line" onClick={() => setConfirmId(null)} disabled={removing}>
+                    Keep
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-line"
+                  onClick={() => {
+                    setRemoveError('')
+                    setConfirmId(item.id)
+                  }}
+                  aria-label={item.available ? `Remove saved page ${item.name}` : 'Remove this saved page'}
+                >
+                  Remove
+                </button>
+              )
+
+              // The owner stopped sharing: a calm card, and the server sent no details at all.
+              if (!item.available) {
+                return (
+                  <li key={item.id} className="card sp-saved-card sp-saved-gone">
+                    <strong>This page is no longer shared</strong>
+                    <p className="muted">The owner switched sharing off, so it cannot be shown. You can remove it from your list.</p>
+                    <div className="sp-saved-actions">{removeButtons}</div>
+                  </li>
+                )
+              }
+
+              return (
+                <li key={item.id} className={`card sp-saved-card${item.currentStatus === 'down' ? ' sp-saved-down' : ''}`}>
+                  <div className="sp-saved-top">
+                    <div className="sp-main">
+                      <strong>{item.name}</strong>
+                      {item.url && <span className="sp-url mono">{item.url}</span>}
+                    </div>
+                    <span className={`pill ${STATUS_CLASS[item.currentStatus]}`}>{STATUS_LABEL[item.currentStatus]}</span>
+                  </div>
+
+                  {/* The newest 20 checks, oldest on the left. Same bars as the Monitors page. */}
+                  <div className="ticks" role="img" aria-label={describeTicks(item.recentChecks)}>
+                    {buildTicks(item.recentChecks).map((status, index) => (
+                      <span key={index} className={`tick tick-${status}`} />
+                    ))}
+                  </div>
+
+                  <dl className="sp-saved-stats">
+                    <div>
+                      <dt>Uptime</dt>
+                      <dd>{formatUptime(item.uptimePercentage)}</dd>
+                    </div>
+                    <div>
+                      <dt>Last checked</dt>
+                      <dd>{timeAgo(item.lastCheckedAt)}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="sp-saved-actions">
+                    {!asking && (
+                      <Link className="btn btn-line" to={`/status/${item.slug}`}>
+                        Open
+                        <span className="sp-sr"> {item.name}</span>
+                      </Link>
+                    )}
+                    {removeButtons}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

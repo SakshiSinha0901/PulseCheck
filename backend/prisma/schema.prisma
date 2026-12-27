@@ -11,12 +11,13 @@ datasource db {
 }
 
 model User {
-  id        Int             @id @default(autoincrement())
-  name      String
-  email     String          @unique
-  password  String
-  createdAt DateTime        @default(now())
-  sites     MonitoredSite[]
+  id         Int               @id @default(autoincrement())
+  name       String
+  email      String            @unique
+  password   String
+  createdAt  DateTime          @default(now())
+  sites      MonitoredSite[]
+  savedPages SavedStatusPage[]
 }
 
 model MonitoredSite {
@@ -34,6 +35,7 @@ model MonitoredSite {
   // from ever getting the same code. It is empty (null) for sites that were never shared.
   statusPublic Boolean @default(false)
   statusSlug   String? @unique
+  savedBy      SavedStatusPage[]
 }
 
 model CheckResult {
@@ -43,4 +45,20 @@ model CheckResult {
   status         String
   responseTimeMs Int?
   checkedAt      DateTime      @default(now())
+}
+
+// "Save by link": a logged-in user keeps someone else's PUBLIC status page in their own account.
+// One row = "this user saved that site's page". Nothing else is copied: the page's data is always
+// read live from the site, so if the owner switches sharing off, the saved item just stops showing it.
+// onDelete: Cascade = if the user or the site is deleted, these rows disappear with them.
+model SavedStatusPage {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  siteId    Int
+  site      MonitoredSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  // The same user cannot save the same page twice.
+  @@unique([userId, siteId])
 }

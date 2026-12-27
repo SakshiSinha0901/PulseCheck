@@ -198,6 +198,35 @@
   background: var(--line);
 }
 
+/* "Save to my account" row under the checks card. */
+.stp-save {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.stp-save-done {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stp-save-done a,
+.stp-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+.stp-save-error {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
 /* "This status page doesn't exist" and "can't reach the server". */
 .stp-lost {
   display: flex;
@@ -262,6 +291,9 @@
   .stp-ticks {
     height: 44px;
     gap: 3px;
+  }
+  .stp-save .btn {
+    width: 100%;
   }
   .stp-lost {
     padding: 36px 20px;

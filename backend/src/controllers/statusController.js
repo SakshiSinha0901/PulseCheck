@@ -13,6 +13,7 @@
 
 const crypto = require("crypto");
 const prisma = require("../prismaClient");
+const { SLUG_PATTERN } = require("../services/statusLink");
 
 const SLUG_BYTES = 9; // 9 random bytes become exactly 12 url-safe characters
 const MAX_SLUG_TRIES = 5;
@@ -144,7 +145,7 @@ async function getPublicStatus(req, res) {
     const notFound = () => res.status(404).json({ error: "This status page does not exist." });
 
     // Codes we create are 12 characters of letters, digits, - and _. Reject anything else quickly.
-    if (!/^[A-Za-z0-9_-]{8,64}$/.test(slug)) return notFound();
+    if (!SLUG_PATTERN.test(slug)) return notFound();
 
     const site = await prisma.monitoredSite.findUnique({ where: { statusSlug: slug } });
     if (!site || !site.statusPublic) return notFound(); // unknown code OR sharing switched off

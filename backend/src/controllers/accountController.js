@@ -97,10 +97,14 @@ async function deleteAccount(req, res) {
       return res.status(400).json({ error: 'Send confirm: "DELETE" to delete your account.' });
     }
 
-    // Order matters: check results point at sites, and sites point at the user, so we remove
+    // Order matters: saved pages and check results point at sites, and sites point at the user, so we remove
     // them from the bottom up. $transaction makes it all-or-nothing: if any step fails, nothing
     // is deleted, so nobody is left with a half-deleted account.
+    // Saved status pages point at both a user and a site, so they are removed first:
+    // the pages THIS user saved, and the pages other people saved of THIS user's sites.
     await prisma.$transaction([
+      prisma.savedStatusPage.deleteMany({ where: { userId: req.userId } }),
+      prisma.savedStatusPage.deleteMany({ where: { site: { userId: req.userId } } }),
       prisma.checkResult.deleteMany({ where: { site: { userId: req.userId } } }),
       prisma.monitoredSite.deleteMany({ where: { userId: req.userId } }),
       prisma.user.delete({ where: { id: req.userId } }),
