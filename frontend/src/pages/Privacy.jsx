@@ -1,10 +1,7 @@
 import { useEffect } from 'react'
 import Logo from '../components/Logo'
+import { CONTACT_EMAIL } from '../siteConfig'
 import './Privacy.css'
-
-// TODO before launch: put the real contact email here, after you decide which address to publish.
-// While it is still the placeholder below, the page shows it as plain text instead of a link.
-const CONTACT_EMAIL = '[contact email]'
 
 // This page says what the app REALLY does. If the code changes (a new tool, a new kind of data),
 // this text must be updated too, otherwise the policy stops being true.

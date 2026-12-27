@@ -89,7 +89,8 @@ The plan was reordered after a design review (see "Design v2" below).
 | Public status page (`/status/<random code>`, no login) | Built |
 | Public status pages list (`/status`, no login: name, address, Copy link, Open, search) | Built |
 | Settings (name and email, theme, password, delete account) | Built |
-| Terms, About | Not built |
+| Terms of use | Built |
+| About | Built |
 
 ## Design v2 (after the design review)
 
@@ -108,7 +109,7 @@ The first design was reviewed against the website design principles (score 7.5 o
 
 ### Design items that are still only a design
 
-The Design v2 drawings also include Terms and About pages, a visitor counter and a separate "alert email" that differs from the login email. None of these are built yet (alerts go to the login email).
+The Design v2 drawings also include a visitor counter and a separate "alert email" that differs from the login email. None of these are built yet (alerts go to the login email).
 
 The status-page drawings show two things that are deliberately not built: a status page that is created automatically for every site (here a page is private until its owner switches sharing on), and the line "The owner has been notified" on the down banner (the page does not know whether an alert email was really delivered). Incident history, subscribers, custom domains and a 90-day uptime chart are not in the drawings and are not built either.
 
@@ -123,5 +124,5 @@ Status pages: `GET /api/status-pages` and `PUT /api/status-pages/:siteId` (login
 
 - **The free server sleeps.** Render's free plan pauses the API after about 15 minutes with no visits, and the 5-minute checker pauses with it. A real launch would use an always-on plan or an external pinger.
 - **Alert emails come from a single verified Gmail sender address** on Brevo's free plan (300 emails a day). Production services authenticate their own domain (SPF and DKIM) so mail providers trust the sender and messages are less likely to land in spam.
-- **The contact email on the Landing footer and Privacy page** is still the placeholder `[contact email]` (`CONTACT_EMAIL` in `Landing.jsx` and `Privacy.jsx`).
+- **The contact email on the Landing footer and Privacy page** is still the placeholder `[contact email]` (`CONTACT_EMAIL`, set once in `frontend/src/siteConfig.js`, used by the Landing, Privacy, Terms and About pages).
 - The Add website form refuses `localhost` addresses, but the server does not yet check addresses itself, so someone calling the API directly could still add an address that points to a private network. Server-side address checks are a planned hardening step.

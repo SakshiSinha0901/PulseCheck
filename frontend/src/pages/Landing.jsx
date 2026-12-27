@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import Logo from '../components/Logo'
 import './Landing.css'
+import { CONTACT_EMAIL } from '../siteConfig'
 
-// TODO before launch: put your real contact email here (it is shown in the footer).
-const CONTACT_EMAIL = '[contact email]'
 
 const STEPS = [
   { title: 'Add your website', text: 'Paste your web address. That is all we need.' },
@@ -255,6 +254,7 @@ export default function Landing() {
           <div className="lp-footer-links">
             <div>
               <span className="lp-eyebrow">Company</span>
+              <Link to="/about">About</Link>
               <Link to="/status">Public status pages</Link>
               {CONTACT_EMAIL.includes('@') ? (
                 <a href={`mailto:${CONTACT_EMAIL}`}>Contact: {CONTACT_EMAIL}</a>
@@ -265,6 +265,7 @@ export default function Landing() {
             <div>
               <span className="lp-eyebrow">Legal</span>
               <Link to="/privacy">Privacy policy</Link>
+              <Link to="/terms">Terms of use</Link>
             </div>
           </div>
         </div>

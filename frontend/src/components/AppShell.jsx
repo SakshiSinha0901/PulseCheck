@@ -48,6 +48,9 @@ export default function AppShell() {
           <Link to="/privacy" className="shell-legal">
             Privacy policy
           </Link>
+          <Link to="/terms" className="shell-legal">
+            Terms of use
+          </Link>
           <div className="shell-who">
             <strong>{user?.name}</strong>
             <span>{user?.email}</span>
@@ -62,6 +65,8 @@ export default function AppShell() {
         <Outlet />
         <footer className="shell-foot">
           <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms of use</Link>
+          <Link to="/about">About</Link>
         </footer>
       </main>
 

@@ -116,6 +116,7 @@
   font-size: 13px;
   text-decoration: none;
   min-height: 24px;
+  margin-bottom: -6px; /* keeps the two small links close together */
 }
 .shell-legal:hover {
   color: var(--side-ink);
@@ -125,6 +126,10 @@
   display: none;
   margin-top: 32px;
   font-size: 13px;
+}
+.shell-foot {
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 .shell-foot a {
   display: inline-flex;
@@ -161,7 +166,7 @@
     display: none;
   }
   .shell-foot {
-    display: block;
+    display: flex;
   }
   .shell-user {
     margin: 0;

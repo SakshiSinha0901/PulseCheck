@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './auth/ProtectedRoute'
 import AppShell from './components/AppShell'
 import WakingBanner from './components/WakingBanner'
+import About from './pages/About'
 import AuthPage from './pages/AuthPage'
 import Landing from './pages/Landing'
 import Monitors from './pages/Monitors'
@@ -10,6 +11,7 @@ import Privacy from './pages/Privacy'
 import PublicStatusList from './pages/PublicStatusList'
 import Settings from './pages/Settings'
 import SiteDetail from './pages/SiteDetail'
+import Terms from './pages/Terms'
 import StatusPages from './pages/StatusPages'
 import StatusPublic from './pages/StatusPublic'
 
@@ -23,6 +25,8 @@ export default function App() {
         <Route path="/login" element={<AuthPage kind="login" />} />
         <Route path="/signup" element={<AuthPage kind="signup" />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/about" element={<About />} />
         {/* The public list of shared sites (exactly /status). It does not clash with /status/<code> below. */}
         <Route path="/status" element={<PublicStatusList />} />
         {/* The public status page: no login, no sidebar. Anyone with the link can open it. */}
